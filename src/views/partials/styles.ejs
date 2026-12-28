@@ -1,0 +1,805 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap"
+/>
+<style>
+  :root {
+    --desk: #e6eae7;
+    --sheet: #ffffff;
+    --sheet-hover: #f3f7f4;
+    --fold: #d3dad5;
+    --ink: #1b2620;
+    --ink-soft: #55615a;
+    --rule: #cdd4cf;
+    --line-strong: #76817b;
+    --manila: #efd08a;
+    --manila-hover: #f3da9f;
+    --manila-back: #ddb35c;
+    --manila-lining: #f8ebcb;
+    --manila-ink: #45330f;
+    --manila-ink-soft: #6b5520;
+    --green: #1f6a4d;
+    --green-deep: #17533c;
+    --green-wash: rgb(31 106 77 / 0.09);
+    --error: #a8261d;
+    --error-wash: #fbeceb;
+    --paper-edge: rgb(27 38 32 / 0.14);
+    --radius: 6px;
+
+    /* Drawings for the folder mark. An image can't read custom properties,
+       so their fills repeat --manila-back, --manila, --sheet, --fold and
+       --rule. */
+    --folder-back: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 56'><path fill='%23ddb35c' d='M0 4a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v2h37a5 5 0 0 1 5 5v40a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z'/></svg>");
+    --folder-front: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 42'><rect width='72' height='42' rx='5' fill='%23efd08a'/></svg>");
+    --folder-sheet: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44'><path fill='%23fff' d='M0 2a2 2 0 0 1 2-2h36l10 10v34H0z'/><path fill='%23d3dad5' d='M38 0v8a2 2 0 0 0 2 2h8z'/><path fill='%23cdd4cf' d='M8 14h22v2.5H8zm0 6h15v2.5H8z'/></svg>");
+
+    color-scheme: light;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--desk);
+    color: var(--ink);
+    font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  main {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  a {
+    color: var(--green);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--manila);
+    color: var(--ink);
+  }
+
+  /* Site header: the app's name, plus links for logged-in users */
+
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .site-name,
+  .site-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-name {
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+  }
+
+  /* A small closed folder. */
+  .site-name::before {
+    content: "";
+    width: 1.15em;
+    height: 0.9em;
+    background:
+      var(--folder-front) 0 100% / 100% 75% no-repeat,
+      var(--folder-back) 0 0 / 100% 100% no-repeat;
+  }
+
+  .site-name:hover,
+  .site-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Form controls */
+
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  input[type="text"]:focus-visible,
+  input[type="password"]:focus-visible,
+  select:focus-visible {
+    outline-offset: 0;
+    border-color: var(--green);
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  input[type="file"] {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.3125rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  input[type="file"]:hover {
+    border-color: var(--green);
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.375rem 0.875rem;
+    border: 0;
+    border-radius: 4px;
+    background: var(--manila);
+    color: var(--manila-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  input[type="file"]:hover::file-selector-button {
+    background: var(--manila-back);
+  }
+
+  button,
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  button:hover,
+  .button:hover {
+    background: var(--green-deep);
+    border-color: var(--green-deep);
+  }
+
+  .button--quiet {
+    background: transparent;
+    color: var(--green);
+  }
+
+  .button--quiet:hover {
+    background: var(--green-wash);
+    color: var(--green-deep);
+  }
+
+  /* Destructive actions: outlined in red, so they never read as the
+     page's main action. */
+  .button--danger {
+    border-color: var(--error);
+    background: transparent;
+    color: var(--error);
+  }
+
+  .button--danger:hover {
+    border-color: var(--error);
+    background: var(--error-wash);
+  }
+
+  /* Back links sit above the title of the page they lead away from. */
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* A chevron: two borders of a square, turned 45 degrees. */
+  .back-link::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 0.25rem;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .back-link:hover {
+    color: var(--green);
+    text-decoration: underline;
+  }
+
+  /* Error messages */
+
+  .errors {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    list-style: none;
+    border-left: 4px solid var(--error);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--error-wash);
+    color: var(--error);
+    font-weight: 700;
+  }
+
+  .errors li + li {
+    margin-top: 0.25rem;
+  }
+
+  /* Front door: home, log in and sign up */
+
+  .page--entry {
+    max-width: 26rem;
+    padding-top: clamp(2.5rem, 14vh, 8rem);
+  }
+
+  /* The mark: a sheet of paper tucked into a manila folder. The layers are
+     listed front to back, so the sheet sits between the folder's halves. */
+  .page--entry::before {
+    content: "";
+    display: block;
+    width: 4.5em;
+    height: 4.25em;
+    margin-bottom: 1.75rem;
+    background:
+      var(--folder-front) 0 100% / 4.5em 2.625em no-repeat,
+      var(--folder-sheet) left 0.75em bottom 1.5em / 3em 2.75em no-repeat,
+      var(--folder-back) 0 100% / 4.5em 3.5em no-repeat;
+  }
+
+  /* On the home page the mark is bigger, and the sheet drops into the folder
+     once as the page loads. The box gets 3em of headroom for the sheet to
+     start in, pulled up into the page's top padding. */
+  .page--home {
+    padding-top: clamp(4.5rem, 20vh, 10rem);
+  }
+
+  .page--home::before {
+    height: 7.25em;
+    margin-top: -3em;
+    font-size: 1.375rem;
+    animation: file-drop 700ms cubic-bezier(0.25, 0.8, 0.25, 1) 200ms backwards;
+  }
+
+  @keyframes file-drop {
+    from {
+      background-position:
+        0 100%,
+        left 0.75em bottom 4.5em,
+        0 100%;
+    }
+  }
+
+  .page--entry h1 {
+    margin-bottom: 1.75rem;
+  }
+
+  .entry-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .auth-form {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .auth-form input + label {
+    margin-top: 1rem;
+  }
+
+  .auth-form button {
+    margin-top: 1.75rem;
+  }
+
+  /* Files: toolbar and grid */
+
+  .page--files {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "back"
+      "title"
+      "errors"
+      "upload"
+      "folder"
+      "rename"
+      "delete"
+      "share"
+      "links"
+      "heading"
+      "list";
+    column-gap: 2.5rem;
+  }
+
+  .page--files .back-link {
+    grid-area: back;
+    justify-self: start;
+    margin: -0.75rem 0 0.25rem;
+  }
+
+  .page--files h1 {
+    grid-area: title;
+    margin-bottom: 2rem;
+  }
+
+  /* Inside a folder (the only time there's a back link), the title gets a
+     small closed folder in front of it. */
+  .page--files:has(.back-link) h1::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: 0.9em;
+    margin-right: 0.3em;
+    background:
+      var(--folder-front) 0 100% / 100% 75% no-repeat,
+      var(--folder-back) 0 0 / 100% 100% no-repeat;
+  }
+
+  .page--files .errors {
+    grid-area: errors;
+  }
+
+  .toolbar-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .toolbar-form label {
+    grid-column: 1 / -1;
+  }
+
+  .upload-form {
+    grid-area: upload;
+  }
+
+  .folder-form {
+    grid-area: folder;
+  }
+
+  .rename-form {
+    grid-area: rename;
+  }
+
+  /* No label, so it sits level with the rename field beside it. */
+  .delete-form {
+    grid-area: delete;
+    align-self: end;
+    justify-self: start;
+    margin-bottom: 1.5rem;
+  }
+
+  .share-form {
+    grid-area: share;
+  }
+
+  /* The folder's active links, tucked under the form that makes them. */
+  .share-links {
+    grid-area: links;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin: -1rem 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .page--files h2 {
+    grid-area: heading;
+    margin: 1rem 0 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 48rem) {
+    .page--files {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas:
+        "back back"
+        "title title"
+        "errors errors"
+        "upload folder"
+        "rename delete"
+        "share ."
+        "links links"
+        "heading heading"
+        "list list";
+    }
+
+    .toolbar-form,
+    .delete-form {
+      margin-bottom: 0;
+    }
+
+    .rename-form,
+    .share-form {
+      margin-top: 1.5rem;
+    }
+
+    .share-links {
+      margin: 0.5rem 0 0;
+    }
+
+    .page--files h2 {
+      margin-top: 2.5rem;
+    }
+
+    .page--files .files {
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    }
+  }
+
+  .files {
+    grid-area: list;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 1.75rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Files always start on a fresh row after the folders. */
+  .folder + .file {
+    grid-column-start: 1;
+  }
+
+  .folder,
+  .file {
+    position: relative;
+    transition: background-color 120ms ease;
+  }
+
+  .folder-name,
+  .file-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: inherit;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  /* The whole tile is the link's hit area and focus ring. */
+  .folder-name::after,
+  .file-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+  }
+
+  /* Reach up over the tab so the focus ring wraps the whole folder. */
+  .folder-name::after {
+    top: -0.625rem;
+    border-radius: 6px 8px 8px 8px;
+  }
+
+  .folder-name:focus-visible,
+  .file-name:focus-visible {
+    outline: none;
+  }
+
+  .folder-name:focus-visible::after,
+  .file-name:focus-visible::after {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .folder:hover .folder-name,
+  .file:hover .file-name {
+    text-decoration: underline;
+  }
+
+  .folder-files-count,
+  .file-size {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  /* A folder is a manila folder: a tab, the back panel's edge, the front. */
+  .folder {
+    min-height: 5.5rem;
+    margin-top: 0.625rem;
+    padding: 1.25rem 1rem 0.875rem;
+    border-radius: 2px 8px 8px 8px;
+    background-color: var(--manila);
+    background-image: linear-gradient(
+      var(--manila-back) 0 0.375rem,
+      transparent 0
+    );
+    color: var(--manila-ink);
+  }
+
+  .folder::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 42%;
+    height: 0.625rem;
+    border-radius: 6px 6px 0 0;
+    background: var(--manila-back);
+  }
+
+  .folder:hover {
+    background-color: var(--manila-hover);
+  }
+
+  .folder-files-count {
+    color: var(--manila-ink-soft);
+  }
+
+  /* A file is a sheet of paper with a folded corner. */
+  .file {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 8rem;
+    padding: 1rem;
+    border-radius: 3px;
+    background-color: var(--sheet);
+    background-image: linear-gradient(
+      to bottom left,
+      var(--desk) 50%,
+      var(--fold) 50%
+    );
+    background-position: top right;
+    background-size: 1.25rem 1.25rem;
+    background-repeat: no-repeat;
+    box-shadow: 0 1px 0 var(--paper-edge);
+  }
+
+  .file:hover {
+    background-color: var(--sheet-hover);
+  }
+
+  .file-size {
+    color: var(--ink-soft);
+  }
+
+  .empty {
+    grid-area: list;
+    padding: 3rem 1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  /* A shared folder: the page itself is the folder, lying open on the desk.
+     Its name is on the tab, and its contents sit against the lining. */
+  .page--share h1 {
+    width: fit-content;
+    min-width: min(14rem, 60%);
+    max-width: calc(100% - 2rem);
+    padding: 0.875rem 1.5rem 0.625rem;
+    border-radius: 12px 12px 0 0;
+    background: var(--manila-back);
+    color: var(--manila-ink);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    overflow-wrap: anywhere;
+  }
+
+  .page--share .back-link {
+    margin: -0.75rem 0 0.75rem;
+  }
+
+  /* The thick bottom edge is the folder's front, folded down. */
+  .open-folder {
+    /* Files draw their cut corner in the color behind them. */
+    --desk: var(--manila-lining);
+
+    min-height: 22rem;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border-top: 0.5rem solid var(--manila-back);
+    border-bottom: 2rem solid var(--manila);
+    border-radius: 0 12px 12px 12px;
+    background: var(--manila-lining);
+    box-shadow:
+      0 1px 0 var(--manila-back),
+      0 1.5rem 2.5rem -2rem rgb(27 38 32 / 0.3);
+  }
+
+  /* Narrower tiles than on the files page, so phones still fit two a row. */
+  .open-folder .files {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+
+  .open-folder .empty {
+    padding-block: 6rem;
+    border: 0;
+    color: var(--manila-ink-soft);
+  }
+
+  /* Files here download straight away, so each one carries a download mark:
+     an arrow landing on a line. Its stroke repeats --green. */
+  .open-folder .file::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231f6a4d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 2v11m-4.5-4.5L10 13l4.5-4.5M3 18h14'/></svg>")
+      center / contain no-repeat;
+  }
+
+  .open-folder .file {
+    padding-top: 3rem;
+  }
+
+  @media (min-width: 48rem) {
+    .open-folder .files {
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    }
+  }
+
+  /* A single file: the page itself is the sheet, lying on the desk. */
+  .page--file {
+    position: relative;
+    width: min(40rem, 100% - 1.5rem);
+    max-width: none;
+    margin: clamp(4.5rem, 12vh, 7rem) auto 3rem;
+    padding: 2.5rem clamp(1.25rem, 5vw, 2.75rem);
+    border-radius: 4px;
+    background-color: var(--sheet);
+    background-image: linear-gradient(
+      to bottom left,
+      var(--desk) 50%,
+      var(--fold) 50%
+    );
+    background-position: top right;
+    background-size: 2rem 2rem;
+    background-repeat: no-repeat;
+    box-shadow:
+      0 1px 0 var(--paper-edge),
+      0 1.5rem 2.5rem -2rem rgb(27 38 32 / 0.3);
+  }
+
+  /* The back link lies on the desk, just above the sheet. */
+  .page--file .back-link {
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 0;
+  }
+
+  .page--file h1 {
+    margin-bottom: 2rem;
+    padding-right: 1.5rem;
+    font-size: clamp(1.5625rem, 4vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .file-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    margin: 0 0 2.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .file-details dt,
+  .file-details dd {
+    margin: 0;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .file-details dt {
+    padding-right: 2rem;
+    color: var(--ink-soft);
+  }
+
+  .file-details dd {
+    overflow-wrap: anywhere;
+  }
+
+  .file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

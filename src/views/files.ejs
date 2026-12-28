@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= locals.currentFolder?.name ?? "Your files" %> | Manila</title>
+    <%- include("partials/styles") %>
+  </head>
+  <body>
+    <%- include("partials/nav") %>
+
+    <main class="page--files">
+      <% if (locals.currentFolder) { %>
+      <a
+        href="<%= currentFolder.parentId ? `/folders/${currentFolder.parentId}` : '/files' %>"
+        class="back-link"
+      >
+        Back to parent folder
+      </a>
+      <% } %>
+
+      <h1><%= locals.currentFolder?.name ?? "Your files" %></h1>
+
+      <%- include("partials/errors") %>
+
+      <form
+        action="<%= locals.currentFolder ? `/folders/${currentFolder.id}/files` : '/files' %>"
+        method="POST"
+        enctype="multipart/form-data"
+        class="toolbar-form upload-form"
+      >
+        <label for="file">Upload a file</label>
+        <input
+          type="file"
+          id="file"
+          name="file"
+          accept=".png,.jpg,.jpeg,.pdf,.txt"
+        />
+
+        <button type="submit">Upload</button>
+      </form>
+
+      <form action="/folders/<%= locals.currentFolder?.id ? `${currentFolder.id}/folders` : "" %>" method="POST" class="toolbar-form folder-form">
+        <label for="name">Create a folder</label>
+        <input type="text" name="name" id="name" required />
+
+        <button type="submit">Create</button>
+      </form>
+
+      <% if (locals.currentFolder) { %>
+        <form action="/folders/<%= currentFolder.id %>/rename" method="POST" class="toolbar-form rename-form">
+          <label for="new-name">Rename folder</label>
+          <input type="text" name="name" id="new-name" value="<%= currentFolder.name %>" required>
+
+          <button type="submit">Rename</button>
+        </form>
+
+        <form action="/folders/<%= currentFolder.id %>/delete" method="POST" class="delete-form" onsubmit="return confirm('Delete this folder?')">
+          <button type="submit" class="button--danger">Delete folder</button>
+        </form>
+
+        <form action="/folders/<%= currentFolder.id %>/share" method="POST" class="toolbar-form share-form">
+          <label for="day-choice">Days</label>
+          <select name="days" id="day-choice" required>
+            <option value="1">1 Day</option>
+            <option value="7">1 Week</option>
+            <option value="30">1 Month</option>
+          </select>
+          <button type="submit">Share</button>
+        </form>
+
+        <% if (locals.shareLinks?.length) { %>
+          <ul class="share-links">
+            <% for (const link of shareLinks) { %>
+              <li><a href="/share/<%= link.id %>">Expires at <%= link.expiresAt.toLocaleString() %></a></li>
+            <% } %>
+          </ul>
+        <% } %>
+      <% } %>
+
+      <h2>Your folders</h2>
+
+      <% if (locals.files?.length || locals.folders?.length) { %>
+
+      <ul class="files">
+        <% if (locals.folders) { %> <% for (const folder of folders) { %>
+        <li class="folder">
+          <a href="/folders/<%= folder.id %>" class="folder-name"
+            ><%= folder.name %></a
+          >
+          <p class="folder-files-count">
+            <%= folder._count.children + folder._count.files %> <%=
+            folder._count.children + folder._count.files === 1 ? "item" :
+            "items"%>
+          </p>
+        </li>
+        <% } %>
+        <% } %>
+
+        <% if (locals.files) { %>
+        <% for (const file of files) { %>
+        <li class="file">
+          <a href="/files/<%= file.id %>" class="file-name"
+            ><%= file.originalName %></a
+          >
+          <p class="file-size"><%= Math.ceil(file.size / 1024) %> KB</p>
+        </li>
+        <% } %>
+        <% } %>
+      </ul>
+
+      <% } else { %>
+      <p class="empty">You haven't uploaded anything yet.</p>
+      <% } %>
+    </main>
+  </body>
+</html>

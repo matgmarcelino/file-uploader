@@ -3,45 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign Up</title>
+    <title>Sign Up | Manila</title>
+    <%- include("partials/styles") %>
   </head>
   <body>
-    <% if (locals.errors) { %>
-    <ul class="errors">
-      <% for(const error of errors) { %>
-      <li><%= error.msg %></li>
-      <% } %>
-    </ul>
-    <% } %>
+    <%- include("partials/nav") %>
 
-    <h1>Sign Up</h1>
-    <form action="/sign-up" method="POST">
-      <label for="username">Username</label>
-      <input
-        type="text"
-        id="username"
-        name="username"
-        autocomplete="username"
-        value="<%= locals.username %>"
-      />
+    <main class="page--entry">
+      <h1>Sign Up</h1>
 
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        autocomplete="new-password"
-      />
+      <%- include("partials/errors") %>
 
-      <label for="confirmPassword">Confirm Password</label>
-      <input
-        type="password"
-        id="confirmPassword"
-        name="confirmPassword"
-        autocomplete="new-password"
-      />
+      <form action="/sign-up" method="POST" class="auth-form">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          autocomplete="username"
+          value="<%= locals.username %>"
+        />
 
-      <button type="submit">Sign up</button>
-    </form>
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="new-password"
+        />
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          autocomplete="new-password"
+        />
+
+        <button type="submit">Sign up</button>
+      </form>
+    </main>
   </body>
 </html>

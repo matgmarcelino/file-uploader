@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= folder.name %> | Manila</title>
+    <%- include("partials/styles") %>
+  </head>
+  <body>
+    <%- include("partials/nav") %>
+
+    <main class="page--share">
+      <% if (folder.id !== link.folderId) { %>
+      <a
+        href="/share/<%= link.id %>/folders/<%= folder.parentId %>"
+        class="back-link"
+        >Back</a
+      >
+      <% } %>
+      <h1><%= folder.name %></h1>
+
+      <div class="open-folder">
+        <% if (locals.files?.length || locals.folders?.length) { %>
+
+        <ul class="files">
+          <% if (locals.folders) { %> <% for (const folder of folders) { %>
+          <li class="folder">
+            <a
+              href="/share/<%= link.id %>/folders/<%= folder.id %>"
+              class="folder-name"
+              ><%= folder.name %></a
+            >
+            <p class="folder-files-count">
+              <%= folder._count.children + folder._count.files %> <%=
+              folder._count.children + folder._count.files === 1 ? "item" :
+              "items"%>
+            </p>
+          </li>
+          <% } %>
+          <% } %>
+
+          <% if (locals.files) { %>
+          <% for (const file of files) { %>
+          <li class="file">
+            <a
+              href="/share/<%= link.id %>/files/<%= file.id %>/download"
+              class="file-name"
+              ><%= file.originalName %></a
+            >
+            <p class="file-size"><%= Math.ceil(file.size / 1024) %> KB</p>
+          </li>
+          <% } %>
+          <% } %>
+        </ul>
+        <% } else { %>
+        <p class="empty">This folder is empty.</p>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>

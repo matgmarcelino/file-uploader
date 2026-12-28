@@ -11,12 +11,9 @@ passport.use(
         select: { id: true, passwordHash: true },
       });
 
-      if (!user)
+      if (!user || !(await argon2.verify(user.passwordHash, password))) {
         return done(null, false, { message: "Wrong username or password." });
-
-      const valid = await argon2.verify(user.passwordHash, password);
-      if (!valid)
-        return done(null, false, { message: "Wrong username or password." });
+      }
 
       return done(null, user);
     } catch (err) {
@@ -31,11 +28,11 @@ passport.deserializeUser(async (id, done) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id },
-      select: { id: true, username: true },
+      select: { username: true, id: true },
     });
 
-    done(null, user ?? false);
+    return done(null, user ?? null);
   } catch (err) {
-    done(err);
+    return done(err);
   }
 });

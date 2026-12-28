@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= file.originalName %> | Manila</title>
+    <%- include("partials/styles") %>
+  </head>
+  <body>
+    <%- include("partials/nav") %>
+
+    <main class="page--file">
+      <h1><%= file.originalName %></h1>
+      <% if (file.folderId) { %>
+      <a href="/folders/<%= file.folderId %>" class="back-link">
+        Back to files
+      </a>
+      <% } else { %>
+      <a href="/files" class="back-link">Back to files</a>
+      <% } %>
+
+      <dl class="file-details">
+        <dt>Size</dt>
+        <dd>
+          <%= Math.ceil(file.size / 1024) %>
+          KB
+        </dd>
+
+        <dt>Type</dt>
+        <dd><%= file.type %></dd>
+
+        <dt>Upload time</dt>
+        <dd><%= file.uploadedAt.toLocaleString() %></dd>
+      </dl>
+
+      <div class="file-actions">
+        <a href="/files/<%= file.id %>/download" class="button"
+          >Download file</a
+        >
+        <form
+          action="/files/<%= file.id %>/delete"
+          method="POST"
+          onsubmit="return confirm('Delete this file?');"
+        >
+          <button type="submit" class="button--danger">Delete file</button>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

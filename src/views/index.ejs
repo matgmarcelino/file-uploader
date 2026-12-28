@@ -3,22 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>File Uploader</title>
+    <title>Manila</title>
+    <%- include("partials/styles") %>
   </head>
   <body>
-    <% if (locals.user) { %>
-    <h1>
-      Hi,
-      <%= locals.user.username %>.
-    </h1>
-    <form action="/log-out" method="POST">
-      <button type="submit">Log out</button>
-    </form>
-    <% } else { %>
-    <ul>
-      <li><a href="/log-in">Log in</a></li>
-      <li><a href="/sign-up">Sign up</a></li>
-    </ul>
-    <% } %>
+    <%- include("partials/nav") %>
+
+    <main class="page--entry page--home">
+      <% if (locals.user) { %>
+      <h1>
+        Hi,
+        <%= locals.user.username %>.
+      </h1>
+      <form action="/log-out" method="POST">
+        <button type="submit" class="button--quiet">Log out</button>
+      </form>
+      <% } else { %>
+      <h1>Manila</h1>
+      <ul class="entry-links">
+        <li><a href="/log-in" class="button button--quiet">Log in</a></li>
+        <li><a href="/sign-up" class="button">Sign up</a></li>
+      </ul>
+      <% } %>
+    </main>
   </body>
 </html>

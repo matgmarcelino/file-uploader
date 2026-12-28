@@ -5,6 +5,9 @@ import express from "express";
 import passport from "passport";
 import sessionMiddleware from "./config/session.js";
 import authRouter from "./routes/authRouter.js";
+import fileRouter from "./routes/fileRouter.js";
+import folderRouter from "./routes/folderRouter.js";
+import shareRouter from "./routes/shareRouter.js";
 
 const PORT = process.env.PORT || 5147;
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -17,6 +20,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(sessionMiddleware);
 app.use(passport.session());
+app.use((req, res, next) => {
+  res.locals.user = req.user;
+  next();
+});
 if (IS_PROD) app.set("trust proxy", 1);
 
 app.get("/", (req, res) => {
@@ -30,6 +37,9 @@ app.get("/visits", (req, res) => {
 });
 
 app.use(authRouter);
+app.use("/files", fileRouter);
+app.use("/folders", folderRouter);
+app.use("/share", shareRouter);
 
 app.listen(PORT, (err) => {
   if (err) throw err;

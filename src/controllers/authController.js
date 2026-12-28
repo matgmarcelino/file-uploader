@@ -7,7 +7,7 @@ export function showSignUp(req, res) {
   res.render("sign-up");
 }
 
-export async function createUser(req, res) {
+export async function createUser(req, res, next) {
   const { username, password } = req.body;
 
   const errors = validationResult(req);
@@ -17,9 +17,9 @@ export async function createUser(req, res) {
       .render("sign-up", { errors: errors.array(), username });
 
   const passwordHash = await argon2.hash(password);
-
+  let user;
   try {
-    await prisma.user.create({
+    user = await prisma.user.create({
       data: {
         username,
         passwordHash,
@@ -35,7 +35,7 @@ export async function createUser(req, res) {
     throw err;
   }
 
-  res.redirect("/log-in");
+  req.login(user, (err) => (err ? next(err) : res.redirect("/")));
 }
 
 export function showLogIn(req, res) {
@@ -46,12 +46,10 @@ export async function logIn(req, res, next) {
   passport.authenticate("local", (err, user, info) => {
     if (err) return next(err);
     if (!user)
-      return res
-        .status(401)
-        .render("log-in", {
-          username: req.body.username,
-          errors: [{ msg: info.message }],
-        });
+      return res.status(401).render("log-in", {
+        username: req.body.username,
+        errors: [{ msg: info.message }],
+      });
 
     req.login(user, (err) => (err ? next(err) : res.redirect("/")));
   })(req, res, next);

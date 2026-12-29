@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!package-lock.json", "!.agents"]
+    "includes": ["**", "!package-lock.json"]
   },
   "formatter": {
     "enabled": true,

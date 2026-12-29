@@ -1,124 +1,135 @@
-# node-template
+# Manila (file-uploader)
 
-A small message board written in plain JavaScript (ES modules). No build step.
-Anyone can read the messages; people who sign up and log in can post, and
-delete their own.
+A file storage web app written in plain JavaScript (ES modules), with no build
+step. Sign up, upload files, organize them in nested folders, and share a folder
+with anyone through a link that expires.
+
+## Features
+
+- Sign up, log in and log out with a username and password
+- Upload, download and delete files: PNG, JPEG, PDF or plain text, up to 5 MB each
+- Create, rename and delete folders, nested as deep as you like
+- Share a folder, including everything inside it, through a link that lasts 1 to
+  30 days. Visitors don't need an account
+
+## Built with
 
 - **HTTP**: [Express 5](https://expressjs.com)
 - **Views**: [EJS](https://ejs.co) templates in `src/views/`
-- **Database**: PostgreSQL through [Prisma ORM 7](https://www.prisma.io/docs/orm).
-  Tables are defined in `prisma/schema.prisma` and created by Prisma migrations;
-  every query goes through the Prisma Client
-- **Login**: [Passport](https://www.passportjs.org) (username + password via
-  `passport-local`), [`express-session`](https://github.com/expressjs/session)
-  with sessions stored in Postgres by
-  [`connect-pg-simple`](https://github.com/voxpelli/node-connect-pg-simple),
-  passwords hashed with [Argon2](https://github.com/ranisalt/node-argon2) (argon2id)
+- **Database**: PostgreSQL through [Prisma ORM 7](https://www.prisma.io/docs/orm)
+- **File storage**: a private [Supabase Storage](https://supabase.com/docs/guides/storage)
+  bucket. [Multer](https://github.com/expressjs/multer) reads the uploads, and
+  downloads use signed URLs that work for 60 seconds
+- **Login**: [Passport](https://www.passportjs.org) (`passport-local`), with
+  passwords hashed by [Argon2](https://github.com/ranisalt/node-argon2) and
+  sessions stored in Postgres by
+  [`prisma-session-store`](https://github.com/kleydon/prisma-session-store)
+- **Validation**: [express-validator](https://express-validator.github.io)
 
 ## Requirements
 
-- Node.js 24.2 or newer (`node --version`)
-- A PostgreSQL server (users, messages and sessions are stored there)
+- Node.js 24.2 or newer
+- A PostgreSQL database
+- A Supabase project with a **private** Storage bucket named `files`
 
 ## Getting started
 
 ```bash
 npm install              # install dependencies; also generates the Prisma Client
-cp .env.example .env     # then set DATABASE_URL and SESSION_SECRET
-npm run db:setup         # create the tables (applies prisma/migrations/)
-npm run dev              # start on http://localhost:3000, restart on save
+cp .env.example .env     # then fill in the variables below
+npm run db:setup         # create the tables
+npm run dev              # start the server, restart on save
 ```
+
+With the port from `.env.example`, the app runs at http://localhost:3000.
+
+### Environment variables
+
+| Variable              | What it is                                                        |
+| --------------------- | ----------------------------------------------------------------- |
+| `PORT`                | Port the server listens on (5147 if unset)                        |
+| `DATABASE_URL`        | Postgres connection string                                        |
+| `SESSION_SECRET`      | Long random value that signs the session cookie                   |
+| `SUPABASE_URL`        | URL of your Supabase project                                      |
+| `SUPABASE_SECRET_KEY` | Supabase secret key. It has full access, so keep it on the server |
+
+`.env.example` doesn't list the two Supabase variables yet, so add them to your
+`.env` yourself. To check that the bucket works and is private, run
+`node scripts/check-storage.js`.
+
+In production, set `NODE_ENV=production`. The session cookie is then sent over
+HTTPS only, and the app trusts one proxy in front of it.
 
 ## Routes
 
-| Route                       | What it does                                                 |
-| --------------------------- | ------------------------------------------------------------ |
-| `GET /`                     | All messages, newest first, with author and time             |
-| `GET /messages/new`         | New-message form (logged-in users; others go to `/login`)    |
-| `POST /messages`            | Posts a message: title 1-100 characters, message 1-2000      |
-| `POST /messages/:id/delete` | Deletes the message if it's yours; 404 otherwise             |
-| `GET/POST /register`        | Sign-up form; creates a user and logs them in                |
-| `GET/POST /login`           | Login form                                                   |
-| `POST /logout`              | Ends the session                                             |
-| `GET /health`               | Runs `SELECT 1`; returns 200, or 503 if the database is down |
+| Route                                       | What it does                             |
+| ------------------------------------------- | ---------------------------------------- |
+| `GET /`                                     | Home page                                |
+| `GET/POST /sign-up`                         | Create an account and log in             |
+| `GET/POST /log-in`                          | Log in                                   |
+| `POST /log-out`                             | Log out                                  |
+| `GET /files`                                | Your top-level files and folders         |
+| `POST /files`                               | Upload a file to the top level           |
+| `GET /files/:fileId`                        | File details                             |
+| `GET /files/:fileId/download`               | Download a file                          |
+| `POST /files/:fileId/delete`                | Delete a file                            |
+| `POST /folders`                             | Create a top-level folder                |
+| `GET /folders/:folderId`                    | Contents of a folder                     |
+| `POST /folders/:folderId/folders`           | Create a folder inside it                |
+| `POST /folders/:folderId/files`             | Upload a file into it                    |
+| `POST /folders/:folderId/rename`            | Rename it                                |
+| `POST /folders/:folderId/delete`            | Delete it and everything inside          |
+| `POST /folders/:folderId/share`             | Create a share link lasting 1 to 30 days |
+| `GET /share/:linkId`                        | View a shared folder                     |
+| `GET /share/:linkId/folders/:folderId`      | View a folder inside it                  |
+| `GET /share/:linkId/files/:fileId/download` | Download a file from it                  |
+
+The `/files` and `/folders` routes need a login and only reach your own items.
+The `/share` routes are public and stop working when the link expires.
 
 ## Scripts
 
-| Command               | What it does                                                         |
-| --------------------- | -------------------------------------------------------------------- |
-| `npm start`           | Run `src/app.js`                                                     |
-| `npm run dev`         | Run and restart automatically when you save a file                   |
-| `npm run db:setup`    | Apply the migrations in `prisma/migrations/` (fresh setups, servers) |
-| `npm run db:migrate`  | After editing `prisma/schema.prisma`: create and apply a migration   |
-| `npm run db:generate` | Rebuild the Prisma Client (`db:migrate` and `npm install` do it too) |
-| `npm run db:studio`   | Browse and edit the data in Prisma Studio                            |
-| `npm test`            | Run all `*.test.js` files with Node's built-in test runner           |
-| `npm run lint`        | Find likely bugs with Biome; check `.ejs` template syntax            |
-| `npm run format`      | Auto-format JS/JSON with Biome and `.ejs` with Prettier              |
-| `npm run check`       | Lint + format check + tests (run before committing)                  |
+| Command               | What it does                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| `npm start`           | Run the server                                                     |
+| `npm run dev`         | Run the server and restart it when you save a file                 |
+| `npm run db:setup`    | Apply the migrations in `prisma/migrations/`                       |
+| `npm run db:migrate`  | After editing `prisma/schema.prisma`: create and apply a migration |
+| `npm run db:generate` | Rebuild the Prisma Client                                          |
+| `npm run db:studio`   | Browse and edit the data in Prisma Studio                          |
+| `npm run lint`        | Lint JS and JSON with Biome; check `.ejs` syntax                   |
+| `npm run format`      | Format JS and JSON with Biome, `.ejs` with Prettier                |
+| `npm run check`       | Lint and check formatting                                          |
+| `npm run fix`         | Apply Biome's safe fixes and format everything                     |
+
+There are no unit tests yet. Instead, these scripts check a running server. Start
+it with `npm run dev`, then run one in a second terminal:
+
+```bash
+node scripts/check-auth.js
+node scripts/check-files.js
+node scripts/check-folders.js
+node scripts/check-share.js
+```
+
+They use the database and bucket from your `.env`, and clean up the test users
+and files they create.
 
 ## Project layout
 
 ```
 src/
-  app.js          entry point: Express app (routes, middleware, error pages)
-                  and app.listen() to start the server
-  app.test.js     route tests, using a fake Prisma client (no Postgres needed)
-  auth.js         Passport setup, password hashing, requireLogin middleware
-  db.js           the Prisma Client, and the pg pool it shares with sessions
-  views/          EJS templates; partials/ holds the shared <head> and nav
+  app.js          entry point: sets up Express and starts the server
+  config/         Passport, sessions and the Supabase bucket
+  db/             the Prisma Client
+  routes/         URLs, and the middleware each one uses
+  controllers/    request handlers
+  middleware/     login check, uploads, loading files, folders and share links
+  validators/     form rules
+  helpers/        shared functions
+  views/          EJS templates; partials/ holds the shared parts
 prisma/
-  schema.prisma   the tables: User, Message, Session
-  migrations/     SQL for every table change, applied in order (commit these)
-prisma.config.js  Prisma CLI settings (reads DATABASE_URL from .env)
-.env.example      template for environment variables (copy to .env)
-biome.json        lint + format settings (JS, JSON)
-.prettierrc.json  format settings for .ejs templates
-scripts/
-  lint-ejs.js     syntax check for .ejs templates
+  schema.prisma   the tables: User, File, Folder, ShareLink, Session
+  migrations/     SQL for every table change, applied in order
+scripts/          the check scripts above, and the EJS linter
 ```
-
-## Things to know
-
-- **The project uses ES modules** (`"type": "module"` in `package.json`), so use
-  `import`/`export`, not `require`.
-- **Relative imports need the file extension**: `import { prisma } from "./db.js";`
-- **Adding a route**: add `app.get(...)`/`app.post(...)` in `src/app.js`, above the
-  404 handler. Handlers can be `async`; if one throws, the error page is shown (500).
-  Render a view with `res.render("name", data)`; JSON and form bodies are in `req.body`.
-- **Querying**: routes use the `prisma` passed to `createApp`, for example
-  `await prisma.message.findMany({ where: { userId }, orderBy: { createdAt: "desc" } })`.
-  Fields use the schema's names (`createdAt`, `userId`), not the column names
-  (`created_at`, `user_id`). See the
-  [Prisma Client docs](https://www.prisma.io/docs/orm/prisma-client/queries/crud).
-  For SQL that Prisma can't express, use ``prisma.$queryRaw`SELECT ... WHERE id = ${id}` ``:
-  the `${}` values are sent as parameters, so they are safe.
-- **Changing tables**: edit `prisma/schema.prisma`, then run
-  `npm run db:migrate -- --name what_changed`. It writes the SQL to
-  `prisma/migrations/`, applies it to your database and rebuilds the client.
-  Commit the migration folder; on other machines and servers, `npm run db:setup`
-  applies it. Don't change tables by hand (in psql, say): Prisma will notice the
-  difference and offer to reset the database, which deletes its data. If you run
-  `npx prisma migrate dev` yourself, run `npm run db:generate` afterwards
-  (Prisma 7 no longer does that for you).
-- **Tests use a fake Prisma client** (in `src/app.test.js`) that supports only
-  the queries the app makes. When a route makes a new kind of query, add it to
-  the fake too.
-- **In templates, `<%= %>` escapes HTML and `<%- %>` does not.** Use `<%- %>` only
-  for `include(...)` or HTML you trust.
-- **Protecting a route**: add `requireLogin` from `./auth.js`:
-  `app.get("/settings", requireLogin, handler)`. The logged-in user is
-  `{ id, username }`: `req.user` in handlers and `locals.user` in templates
-  (`undefined` when logged out).
-- **In production**, set `NODE_ENV=production` so the session cookie is sent over
-  HTTPS only. If a proxy or host handles HTTPS for you, also add
-  `app.set("trust proxy", 1)` in `src/app.js`, or logins will silently fail.
-- **CSRF**: the session cookie is `SameSite=Lax`, so browsers don't send it on
-  form POSTs from other sites. Add CSRF tokens only if you need to support very
-  old browsers or accept state-changing GET requests.
-- **Secrets go in `.env`**, which git ignores. Put the variable names (without real values)
-  in `.env.example` so others know what to set.
-- **EJS templates are checked on save in VS Code.** Install the recommended
-  extensions when prompted. Prettier formats `.ejs` files on save, and Run on Save
-  runs `scripts/lint-ejs.js` on the saved file (errors show in the Output panel
-  under "Run On Save"). Biome does not handle `.ejs` files.

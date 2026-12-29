@@ -1,7 +1,7 @@
 {
-  "name": "node-template",
+  "name": "file-uploader",
   "version": "1.0.0",
-  "description": "A minimal Node.js starter",
+  "description": "File storage web app with nested folders, uploads and expiring share links",
   "private": true,
   "type": "module",
   "engines": {
